@@ -138,3 +138,36 @@ func TestLiveKitProxyDown(t *testing.T) {
 		t.Errorf("log:\n%s", log)
 	}
 }
+
+// TestLiveKitProxyEarlyHints is "Early hints, then an error": a 103 from LiveKit does not commit the response, so
+// the final 401 and its body reach the browser and the request log.
+func TestLiveKitProxyEarlyHints(t *testing.T) {
+	t.Parallel()
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Link", "</app.js>; rel=preload")
+		w.WriteHeader(http.StatusEarlyHints)
+		w.Header().Del("Link")
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = io.WriteString(w, "invalid token")
+	}))
+	t.Cleanup(up.Close)
+	u, err := url.Parse(up.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := newServer(t, withLiveKit(u))
+	srv := httptest.NewServer(ts.Handler())
+	defer srv.Close()
+	resp, err := http.Get(srv.URL + "/livekit/rtc/validate")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusUnauthorized || string(body) != "invalid token" {
+		t.Fatalf("got %d %q, want LiveKit's 401", resp.StatusCode, body)
+	}
+	if log := ts.log.String(); !strings.Contains(log, `"status":401`) {
+		t.Errorf("log:\n%s", log)
+	}
+}

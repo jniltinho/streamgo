@@ -58,7 +58,7 @@ func newServer(t *testing.T, mutate ...func(*httpserver.Options)) *testServer {
 			return err
 		}
 		ts.created.Add(1)
-		return c.JSON(http.StatusCreated, map[string]string{"owner": httpserver.UserID(c)})
+		return c.JSON(http.StatusCreated, map[string]any{"owner": httpserver.UserID(c), "title": body["title"]})
 	})
 	ts.UserAPI().POST("/broadcasts/:id/logo", func(c *echo.Context) error {
 		n, err := io.Copy(io.Discard, c.Request().Body)
@@ -183,6 +183,19 @@ func TestCrossOrigin(t *testing.T) {
 	if w := ts.do(request(http.MethodPost, "/api/v1/broadcasts", `{"title":"x"}`, "Origin", origin)); w.Code != http.StatusCreated ||
 		!strings.Contains(w.Body.String(), `"ana"`) {
 		t.Fatalf("same origin: %d %s", w.Code, w.Body)
+	}
+}
+
+// TestJSONMediaTypeCase covers "Mixed-case Content-Type": the media type is matched in any case.
+func TestJSONMediaTypeCase(t *testing.T) {
+	t.Parallel()
+	ts := newServer(t)
+	for _, ct := range []string{"application/json", "Application/JSON"} {
+		w := ts.do(request(http.MethodPost, "/api/v1/broadcasts", `{"title":"Show"}`, "Origin", origin, "Content-Type", ct))
+		var got struct{ Title string }
+		if err := json.Unmarshal(w.Body.Bytes(), &got); w.Code != http.StatusCreated || err != nil || got.Title != "Show" {
+			t.Errorf("%s: %d %s", ct, w.Code, w.Body)
+		}
 	}
 }
 

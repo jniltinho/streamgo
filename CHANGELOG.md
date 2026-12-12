@@ -6,7 +6,18 @@ are the section of that version.
 
 ## [Unreleased]
 
-—
+### Fixed
+
+- **LiveKit errors reach the browser** — when LiveKit sent an informational `103 Early Hints` before its answer, the
+  studio's proxy passed the final answer on as `200`; a refused token now arrives as LiveKit's own `401`.
+- A JSON request whose `Content-Type` is spelled in another case (`Application/JSON`) is accepted instead of
+  refused with 415.
+
+### Changed
+
+- Built with Echo v5.5.0 (from v5.4.5, with the security fixes of v5.4.6 and v5.4.7) and Go 1.27.5; Pion
+  WebRTC v4.2.29 with DTLS v3.1.16 for the integration tests, clear of the DTLS advisories GO-2026-7040 and
+  others.
 
 ## [0.5.0] — 2026-11-18
 

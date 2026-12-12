@@ -3,7 +3,7 @@
 # Debian's stock ffmpeg (the configuration test checks a stock build offers what the live output needs) and zstd
 # (the test of packaging/single-payload.sh).
 # Portions adapted from MeetHub (MIT): docker/tools.Dockerfile
-ARG GO_IMAGE=golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea
+ARG GO_IMAGE=golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f
 ARG NODE_IMAGE=node:24.16-bookworm-slim@sha256:2c87ef9bd3c6a3bd4b472b4bec2ce9d16354b0c574f736c476489d09f560a203
 
 FROM ${NODE_IMAGE} AS node

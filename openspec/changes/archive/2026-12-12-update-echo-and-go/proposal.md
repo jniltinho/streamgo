@@ -12,8 +12,9 @@ are on 1.27.4.
 - `github.com/labstack/echo/v5` v5.4.5 → v5.5.0 (`go.mod`, `go.sum`).
 - `github.com/pion/webrtc/v4` v4.2.23 → v4.2.29, which brings `github.com/pion/dtls/v3` v3.1.10 → v3.1.16:
   `govulncheck` in `make check` now reports GO-2026-7040, -7056, -7057, -7066, -7068 and -7069 against dtls
-  v3.1.10 (fixed in v3.1.13 and v3.1.14), and `make check` fails until they are gone. Pion is used only by the
-  WHIP and single-file integration tests; the other Pion modules move by a patch release with it.
+  v3.1.10 (fixed in v3.1.13 and v3.1.14), and `make check` fails until they are gone. DTLS is linked into the
+  binary through the LiveKit server SDK (`internal/livekit`), and Pion WebRTC is used directly by the WHIP and
+  single-file integration tests; the other Pion modules move by a patch release with it.
 - The Go build images move to 1.27.5, pinned by digest: `golang:1.27.5-alpine` in `Dockerfile` and
   `golang:1.27.5-bookworm` in `docker/tools.Dockerfile`. The `go 1.27` directive of `go.mod` stays.
 - A JSON body whose `Content-Type` is spelled in another case (`Application/JSON`) is now accepted instead of

@@ -6,6 +6,13 @@ are the section of that version.
 
 ## [Unreleased]
 
+—
+
+## [0.5.1] — 2026-12-12
+
+**A security and maintenance release: newer DTLS, Echo and Go, and LiveKit errors that reach the browser intact.
+Nothing to change in a configuration; upgrade the package, the file or the image as usual.**
+
 ### Fixed
 
 - **LiveKit errors reach the browser** — when LiveKit sent an informational `103 Early Hints` before its answer, the
@@ -15,9 +22,14 @@ are the section of that version.
 
 ### Changed
 
-- Built with Echo v5.5.0 (from v5.4.5, with the security fixes of v5.4.6 and v5.4.7) and Go 1.27.5; Pion
-  WebRTC v4.2.29 with DTLS v3.1.16 for the integration tests, clear of the DTLS advisories GO-2026-7040 and
-  others.
+- Built with Echo v5.5.0 (from v5.4.5) and Go 1.27.5.
+
+### Security
+
+- **DTLS v3.1.16** (from v3.1.10), linked through the LiveKit server SDK: clears the Pion DTLS advisories
+  GO-2026-7040, GO-2026-7056, GO-2026-7057, GO-2026-7066, GO-2026-7068 and GO-2026-7069.
+- Echo's security fixes of v5.4.6 and v5.4.7 (Proxy, Rewrite and Static); StreamGo uses none of those
+  middlewares, so none of them was exploitable here.
 
 ## [0.5.0] — 2026-11-18
 
